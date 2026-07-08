@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Playback Simulator — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding: 0 8px;
+    }
+
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background 0.15s;
+    }
+
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .main {
+      padding: 32px 40px 64px;
+      max-width: 1100px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 640px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-gray { background: var(--surface-2); color: var(--text-muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-padded { padding: 24px; }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-ghost:hover { background: var(--surface-2); }
+
+    .select, .input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle {
+      width: 40px;
+      height: 22px;
+      background: var(--border);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle.on { background: var(--accent); }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .toggle.on::after { transform: translateX(18px); }
+
+    .placeholder {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+    }
+
+    .script-section {
+      margin-bottom: 16px;
+    }
+
+    .script-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .script-text {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .version-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--success-soft);
+      color: var(--success);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+
+    /* Concept A mock OA layout */
+    .oa-mock {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      min-height: 480px;
+    }
+
+    .oa-toolbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .oa-toolbar-title { font-weight: 600; font-size: 14px; }
+    .oa-toolbar .spacer { flex: 1; }
+
+    .oa-questions {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    .question-card h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .tag-row { display: flex; gap: 6px; margin-top: 10px; }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .preview-panel {
+      padding: 16px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-panel h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .table-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+    /* Walkthrough steps */
+    .step {
+      display: flex;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+
+    .step.resolved { background: var(--success-soft); border-color: #a7f3d0; }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-body { flex: 1; }
+    .step-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+
+    .step-type {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+
+    .type-robovoice { background: var(--surface-2); color: var(--text-muted); }
+    .type-dtmf { background: var(--warning-soft); color: var(--warning); }
+    .type-resolved { background: var(--success-soft); color: var(--success); }
+
+    /* Builder grid */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .builder-section h4 {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .criteria-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .criteria-row:last-child { border-bottom: none; }
+    .criteria-row.match .criteria-name { background: var(--success-soft); color: var(--success); }
+
+    .criteria-name {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .match-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      margin-left: auto;
+    }
+
+    /* Modal mock */
+    .modal-mock {
+      max-width: 440px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      background: var(--surface);
+    }
+
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      user-select: none;
+    }
+
+    .accordion-header:hover { background: var(--surface-2); }
+
+    .accordion-body {
+      padding: 0 14px 14px;
+      font-size: 13px;
+      color: var(--text);
+      display: none;
+    }
+
+    .accordion-item.open .accordion-body { display: block; }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-chevron { transition: transform 0.2s; color: var(--text-muted); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      margin-bottom: 24px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: relative; }
+      .oa-mock { grid-template-columns: 1fr; }
+      .builder-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="logo">CipherOutreach</div>
+      <div class="logo-sub">Playback Simulator Prototype</div>
+      <div class="nav-label">Concepts</div>
+      <button class="nav-btn active" data-view="a">A — Script Preview Panel</button>
+      <button class="nav-btn" data-view="b">B — Scenario Matrix</button>
+      <button class="nav-btn" data-view="c">C — Call Walkthrough</button>
+      <button class="nav-btn" data-view="d">D — Test Patient Builder</button>
+      <button class="nav-btn" data-view="modal">CIP-9447 Modal</button>
+    </aside>
+
+    <main class="main">
+      <!-- CONCEPT A -->
+      <section id="view-a" class="view active">
+        <div class="page-header">
+          <h1>Script Preview Panel <span class="badge badge-green">Recommended MVP</span></h1>
+          <p>Right-side panel on the Outreach Action Script Page. Pick a scenario and see the fully resolved script — no test patient enrollment required.</p>
+        </div>
+
+        <div class="card">
+          <div class="oa-mock">
+            <div class="oa-toolbar">
+              <span class="oa-toolbar-title">Post-Discharge Day 1</span>
+              <span class="tag">Automated Outreach</span>
+              <div class="spacer"></div>
+              <button class="btn">Test</button>
+              <button class="btn btn-primary">Preview Script</button>
+            </div>
+
+            <div class="oa-questions">
+              <div class="question-card">
+                <h3>Question 1 — Appointment Confirmation</h3>
+                <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+                  Intro uses <span class="placeholder">&lt;PatientFirstName&gt;</span>,
+                  <span class="placeholder">&lt;AppointmentPerson&gt;</span> ·
+                  Goodbye uses <span class="placeholder">&lt;CustomGoodbye&gt;</span>
+                </p>
+                <div class="tag-row">
+                  <span class="tag">English</span>
+                  <span class="tag">Voice</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <h3>Preview</h3>
+              <div>
+                <label class="field-label">Scenario</label>
+                <select class="select" id="scenario-a">
+                  <option value="unit-a">Unit A — Telemetry</option>
+                  <option value="unit-b">Unit B — Oncology</option>
+                  <option value="spanish">Spanish — Unit A</option>
+                  <option value="default">Default (no match)</option>
+                </select>
+              </div>
+              <div class="toggle-row">
+                <span style="font-size:14px;">Show raw placeholders</span>
+                <div class="toggle" id="toggle-raw" role="switch" aria-checked="false"></div>
+              </div>
+              <div id="script-output-a"></div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button class="btn" id="play-a">Play audio</button>
+                <button class="btn btn-ghost">Export PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONCEPT B -->
+      <section id="view-b" class="view">
+        <div class="page-header">
+          <h1>Scenario Matrix <span class="badge badge-blue">Bulk QA</span></h1>
+          <p>Every custom playback version in this action, crossed with criteria. Preview or play each permutation without enrolling patients.</p>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Scenario</th>
+                <th>Criteria</th>
+                <th>&lt;CustomGoodbye&gt; resolves to</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn">Export all scenarios (CSV)</button>
+          <button class="btn btn-ghost">Share with customer</button>
+        </div>
+      </section>
+
+      <!-- CONCEPT C -->
+      <section id="view-c" class="view">
+        <div class="page-header">
+          <h1>Call Walkthrough Player</h1>
+          <p>Step-by-step call timeline with audio preview. Simulate DTMF responses to walk branching logic without placing a real call.</p>
+        </div>
+
+        <div class="card card-padded">
+          <div style="max-width:360px;margin-bottom:20px;">
+            <label class="field-label">Patient scenario</label>
+            <select class="select" id="scenario-c">
+              <option value="unit-a">Unit A — Telemetry</option>
+              <option value="unit-b">Unit B — Oncology</option>
+              <option value="spanish">Spanish — Unit A</option>
+              <option value="default">Default (no match)</option>
+            </select>
+          </div>
+          <div id="walkthrough-steps"></div>
+        </div>
+      </section>
+
+      <!-- CONCEPT D -->
+      <section id="view-d" class="view">
+        <div class="page-header">
+          <h1>Test Patient Builder</h1>
+          <p>Define a synthetic encounter inline. The simulator evaluates custom playback version priority against this profile — same logic as production.</p>
+        </div>
+
+        <div class="card card-padded">
+          <div class="builder-grid">
+            <div class="builder-section">
+              <h4>Patient</h4>
+              <div class="grid-2">
+                <div><label class="field-label">First name</label><input class="input" id="d-first" value="Joe" /></div>
+                <div><label class="field-label">Last name</label><input class="input" id="d-last" value="Doe" /></div>
+              </div>
+            </div>
+            <div class="builder-section">
+              <h4>Encounter</h4>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">Unit name</label>
+                  <select class="input" id="d-unit">
+                    <option value="Telemetry Unit">Telemetry Unit</option>
+                    <option value="Oncology Unit">Oncology Unit</option>
+                    <option value="Outpatient Clinic">Outpatient Clinic</option>
+                  </select>
+                </div>
+                <div><label class="field-label">Department</label><input class="input" id="d-dept" value="Cardiology" /></div>
+              </div>
+            </div>
+            <div class="builder-section">
+              <h4>Appointment</h4>
+              <div class="grid-2">
+                <div><label class="field-label">Arrival date</label><input class="input" value="June 21, 2026" /></div>
+                <div><label class="field-label">Provider</label><input class="input" value="Dr. James Brown" /></div>
+              </div>
+            </div>
+            <div class="builder-section">
+              <h4>Language</h4>
+              <select class="input" id="d-lang">
+                <option value="english">English</option>
+                <option value="spanish">Spanish</option>
+              </select>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;" />
+
+          <h4 style="font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">
+            Criteria evaluation — &lt;CustomGoodbye&gt;
+          </h4>
+          <div id="criteria-eval"></div>
+
+          <button class="btn btn-primary" style="margin-top:20px;" id="apply-d">Apply and preview script</button>
+
+          <div id="builder-preview" style="margin-top:20px;display:none;">
+            <div class="script-section-label">RESOLVED GOODBYE</div>
+            <div class="script-text" id="builder-goodbye-text"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL -->
+      <section id="view-modal" class="view">
+        <div class="page-header">
+          <h1>CIP-9447 — Playback Detail Modal</h1>
+          <p>Click any custom playback placeholder on the OA page to see all versions. Visibility improvement — pair with Concept A for full simulation.</p>
+        </div>
+
+        <div class="modal-mock">
+          <h3 style="font-size:16px;margin-bottom:16px;">&lt;CustomGoodbye&gt;</h3>
+          <div class="accordion-item open">
+            <div class="accordion-header">
+              Version 1 — Unit = Telemetry Unit
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              Goodbye! Please arrive 10 minutes before your appointment.
+              <br><br>
+              <button class="btn btn-ghost" style="padding:4px 0;">Open in Custom Playback Fields →</button>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header">
+              Version 2 — Unit = Oncology Unit
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              Goodbye! Please arrive 20 minutes before your appointment and check in at the front desk.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header">
+              Default
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              Goodbye! We look forward to seeing you.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      'unit-a': {
+        label: 'Unit A — Telemetry',
+        criteria: 'Encounter Unit Name = Telemetry Unit',
+        customGoodbye: 'Goodbye! Please arrive 10 minutes before your appointment.',
+        version: 'Version 1',
+        intro: 'Hello Joe, this is CipherHealth Hospital calling with a reminder about your appointment with Dr. James Brown on June 21, 2026 at 2:30 PM at MRI.',
+        q1: 'Press 1 to confirm, 2 to reschedule, or 3 to cancel.',
+        voicemail: 'Hello Joe, this is CipherHealth Hospital. We tried to reach you about your appointment with Dr. James Brown on June 21, 2026 at 2:30 PM.',
+      },
+      'unit-b': {
+        label: 'Unit B — Oncology',
+        criteria: 'Encounter Unit Name = Oncology Unit',
+        customGoodbye: 'Goodbye! Please arrive 20 minutes before your appointment and check in at the front desk.',
+        version: 'Version 2',
+        intro: 'Hello Maria, this is CipherHealth Hospital calling with a reminder about your appointment with Dr. Sarah Chen on July 8, 2026 at 9:00 AM at Oncology.',
+        q1: 'Press 1 to confirm, 2 to reschedule, or 3 to cancel.',
+        voicemail: 'Hello Maria, this is CipherHealth Hospital. We tried to reach you about your appointment with Dr. Sarah Chen on July 8, 2026 at 9:00 AM.',
+      },
+      spanish: {
+        label: 'Spanish — Unit A',
+        criteria: 'Language = Spanish AND Unit Name = Telemetry Unit',
+        customGoodbye: '¡Adiós! Por favor llegue 10 minutos antes de su cita.',
+        version: 'Version 1 (ES)',
+        intro: 'Hola Carlos, le llamamos de CipherHealth Hospital para recordarle su cita con Dr. James Brown el June 21, 2026 a las 2:30 PM en MRI.',
+        q1: 'Presione 1 para confirmar, 2 para reprogramar, o 3 para cancelar.',
+        voicemail: 'Hola Carlos, le llamamos de CipherHealth Hospital sobre su cita con Dr. James Brown el June 21, 2026 a las 2:30 PM.',
+      },
+      default: {
+        label: 'Default (no criteria match)',
+        criteria: 'No version criteria matched',
+        customGoodbye: 'Goodbye! We look forward to seeing you.',
+        version: 'Default',
+        intro: 'Hello Alex, this is CipherHealth Hospital calling with a reminder about your appointment with Dr. Patel on August 1, 2026 at 11:00 AM.',
+        q1: 'Press 1 to confirm, 2 to reschedule, or 3 to cancel.',
+        voicemail: 'Hello Alex, this is CipherHealth Hospital. We tried to reach you about your appointment with Dr. Patel on August 1, 2026 at 11:00 AM.',
+      },
+    };
+
+    const MATRIX_ROWS = [
+      { id: 'unit-a', scenario: 'Unit A / English', criteria: 'Unit = Telemetry Unit' },
+      { id: 'unit-b', scenario: 'Unit B / English', criteria: 'Unit = Oncology Unit' },
+      { id: 'spanish', scenario: 'Spanish / Unit A', criteria: 'Lang = Spanish + Unit = Telemetry' },
+      { id: 'default', scenario: 'Default fallback', criteria: 'No match' },
+    ];
+
+    let showRaw = false;
+
+    function renderScriptA(scenarioId) {
+      const s = SCENARIOS[scenarioId];
+      const el = document.getElementById('script-output-a');
+      if (showRaw) {
+        el.innerHTML = `
+          <div class="script-section">
+            <div class="script-section-label">Intro</div>
+            <div class="script-text">Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>, this is <span class="placeholder">&lt;CareProviderName&gt;</span> calling with a reminder about your appointment with <span class="placeholder">&lt;AppointmentPerson&gt;</span> on <span class="placeholder">&lt;EncounterArrivalDate&gt;</span> at <span class="placeholder">&lt;EncounterArrivalTime&gt;</span>.</div>
+          </div>
+          <div class="script-section">
+            <div class="script-section-label">Question 1 — Goodbye</div>
+            <div class="script-text"><span class="placeholder">&lt;CustomGoodbye&gt;</span></div>
+          </div>
+          <div class="script-section">
+            <div class="script-section-label">Voicemail</div>
+            <div class="script-text" style="color:var(--text-muted)">Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>… <span class="placeholder">&lt;AppointmentPerson&gt;</span>…</div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="script-section">
+            <div class="script-section-label">Intro</div>
+            <div class="script-text">${s.intro}</div>
+          </div>
+          <div class="script-section">
+            <div class="script-section-label">Question 1 — Goodbye</div>
+            <div class="script-text">${s.customGoodbye}<span class="version-pill">${s.version}</span></div>
+          </div>
+          <div class="script-section">
+            <div class="script-section-label">Voicemail</div>
+            <div class="script-text" style="color:var(--text-muted)">${s.voicemail}</div>
+          </div>`;
+      }
+    }
+
+    function renderWalkthrough(scenarioId) {
+      const s = SCENARIOS[scenarioId];
+      const steps = [
+        { label: 'Intro', text: s.intro, type: 'robovoice', resolved: false },
+        { label: 'Question 1', text: s.q1, type: 'dtmf', resolved: false },
+        { label: 'Goodbye (Custom Playback)', text: s.customGoodbye + ' [' + s.version + ']', type: 'resolved', resolved: true },
+        { label: 'Voicemail fallback', text: s.voicemail, type: 'robovoice', resolved: false },
+      ];
+      document.getElementById('walkthrough-steps').innerHTML = steps.map((step, i) => `
+        <div class="step ${step.resolved ? 'resolved' : ''}">
+          <div class="step-num">${i + 1}</div>
+          <div class="step-body">
+            <div class="step-title">${step.label}<span class="step-type type-${step.type}">${step.type}</span></div>
+            <div style="font-size:14px;margin-top:4px;">${step.text}</div>
+          </div>
+          <button class="btn" onclick="alert('Would play TTS audio for this step')">Play</button>
+        </div>
+      `).join('');
+    }
+
+    function renderMatrix() {
+      document.getElementById('matrix-body').innerHTML = MATRIX_ROWS.map(row => {
+        const s = SCENARIOS[row.id];
+        return `<tr>
+          <td><strong>${row.scenario}</strong></td>
+          <td style="color:var(--text-muted)">${row.criteria}</td>
+          <td>${s.customGoodbye}</td>
+          <td><div class="table-actions">
+            <button class="btn btn-ghost" onclick="goToA('${row.id}')">Preview</button>
+            <button class="btn btn-ghost" onclick="alert('Would play audio')">Play</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderCriteriaEval(unit, lang) {
+      const versions = [
+        { name: 'Default', criteria: 'Fallback', match: unit === 'Outpatient Clinic' },
+        { name: 'V1', criteria: 'Unit = Telemetry Unit', match: unit === 'Telemetry Unit' && lang === 'english' },
+        { name: 'V1 (ES)', criteria: 'Lang = Spanish + Unit = Telemetry', match: unit === 'Telemetry Unit' && lang === 'spanish' },
+        { name: 'V2', criteria: 'Unit = Oncology Unit', match: unit === 'Oncology Unit' },
+      ];
+      document.getElementById('criteria-eval').innerHTML = versions.map(v => `
+        <div class="criteria-row ${v.match ? 'match' : ''}">
+          <span class="criteria-name">${v.name}</span>
+          <span style="font-size:13px;color:var(--text-muted)">${v.criteria}</span>
+          ${v.match ? '<span class="match-label">MATCH</span>' : ''}
+        </div>
+      `).join('');
+      return versions.find(v => v.match);
+    }
+
+    function goToA(scenarioId) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'a'));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-a'));
+      document.getElementById('scenario-a').value = scenarioId;
+      renderScriptA(scenarioId);
+    }
+
+    // Nav
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    // Concept A
+    document.getElementById('scenario-a').addEventListener('change', e => renderScriptA(e.target.value));
+    document.getElementById('toggle-raw').addEventListener('click', function() {
+      showRaw = !showRaw;
+      this.classList.toggle('on', showRaw);
+      this.setAttribute('aria-checked', showRaw);
+      renderScriptA(document.getElementById('scenario-a').value);
+    });
+    document.getElementById('play-a').addEventListener('click', () => alert('Would play robovoice TTS for resolved script'));
+
+    // Concept C
+    document.getElementById('scenario-c').addEventListener('change', e => renderWalkthrough(e.target.value));
+
+    // Concept D
+    function updateBuilder() {
+      const unit = document.getElementById('d-unit').value;
+      const lang = document.getElementById('d-lang').value;
+      renderCriteriaEval(unit, lang);
+    }
+    ['d-unit', 'd-lang'].forEach(id => document.getElementById(id).addEventListener('change', updateBuilder));
+    document.getElementById('apply-d').addEventListener('click', () => {
+      const unit = document.getElementById('d-unit').value;
+      const lang = document.getElementById('d-lang').value;
+      const match = renderCriteriaEval(unit, lang);
+      let text = SCENARIOS.default.customGoodbye;
+      if (unit === 'Telemetry Unit' && lang === 'spanish') text = SCENARIOS.spanish.customGoodbye;
+      else if (unit === 'Telemetry Unit') text = SCENARIOS['unit-a'].customGoodbye;
+      else if (unit === 'Oncology Unit') text = SCENARIOS['unit-b'].customGoodbye;
+      document.getElementById('builder-preview').style.display = 'block';
+      document.getElementById('builder-goodbye-text').textContent = text;
+    });
+
+    // Accordion
+    document.querySelectorAll('.accordion-header').forEach(h => {
+      h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+    });
+
+    // Init
+    renderScriptA('unit-a');
+    renderWalkthrough('unit-a');
+    renderMatrix();
+    updateBuilder();
+  </script>
+</body>
+</html>
