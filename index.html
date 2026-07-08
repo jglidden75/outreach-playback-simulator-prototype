@@ -3,186 +3,516 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Outreach Playback Simulator — Prototype</title>
+  <title>Post-Discharge Day 1 — Evolve</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #dbeafe;
-      --accent-hover: #1d4ed8;
-      --success: #059669;
-      --success-soft: #d1fae5;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.04);
-      --radius: 12px;
-      --radius-sm: 8px;
+      --cipher-teal: #00B4A4;
+      --cipher-teal-hover: #009688;
+      --jelly-bean: #1D89A8;
+      --cipher-gradient: linear-gradient(90deg, #00B4A4 0%, #1D89A8 100%);
+      --tundora-l0: #333333;
+      --tundora-l1: #4A4A4A;
+      --tundora-l2: #737373;
+      --tundora-l3: #999999;
+      --tundora-l4: #CCCCCC;
+      --tundora-l5: #E8E8E8;
+      --tundora-l6: #F3F3F3;
+      --cabaret: #D4145A;
+      --bg-page: #F5F5F5;
+      --surface: #FFFFFF;
+      --border: #D9D9D9;
+      --link: #1D89A8;
+      --success-bg: #E6F7F5;
+      --success-text: #00796E;
+      --radius: 4px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Inter, system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: Lato, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--tundora-l0);
       line-height: 1.5;
+      font-size: 14px;
       min-height: 100vh;
     }
 
-    .app-shell {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 24px 16px;
+    /* ── Top navigation (Cipher Gradient) ── */
+    .top-nav {
+      background: var(--cipher-gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 16px;
       position: sticky;
       top: 0;
-      height: 100vh;
+      z-index: 100;
     }
 
-    .logo {
+    .nav-logo {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      margin-right: 32px;
+      white-space: nowrap;
+    }
+
+    .nav-logo span { font-weight: 400; opacity: 0.9; }
+
+    .nav-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 0;
+      flex: 1;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      height: 100%;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-tab.active {
+      color: #fff;
       font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
+      border-bottom-color: #fff;
     }
 
-    .logo-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 28px;
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
     }
 
-    .nav-label {
+    .cp-select {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 5px 28px 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='white'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .nav-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      cursor: pointer;
+      opacity: 0.9;
+      font-size: 16px;
+    }
+
+    .nav-icon:hover { background: rgba(255,255,255,0.12); }
+
+    /* ── Page shell ── */
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    .proto-banner {
+      background: #FFF8E6;
+      border: 1px solid #F0D78C;
+      color: #7A5C00;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-banner strong { font-weight: 700; }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--tundora-l2);
+      margin-bottom: 8px;
+    }
+
+    .breadcrumb a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { color: var(--tundora-l3); margin: 0 6px; }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--tundora-l0);
+      flex: 1;
+    }
+
+    .page-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ── Page tabs (Script / Channels / Configuration) ── */
+    .page-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0;
+      background: var(--surface);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .page-tab {
+      padding: 12px 20px;
+      font-size: 14px;
+      color: var(--tundora-l2);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .page-tab:hover { color: var(--tundora-l0); }
+    .page-tab.active {
+      color: var(--cipher-teal);
+      font-weight: 700;
+      border-bottom-color: var(--cipher-teal);
+    }
+
+    /* ── Content layout with section nav ── */
+    .content-layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      min-height: 560px;
+    }
+
+    .section-nav {
+      border-right: 1px solid var(--border);
+      padding: 16px 0;
+      background: var(--tundora-l6);
+    }
+
+    .section-nav-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      padding: 0 8px;
+      color: var(--tundora-l3);
+      padding: 0 16px 8px;
     }
 
-    .nav-btn {
+    .section-nav-item {
       display: block;
       width: 100%;
       text-align: left;
+      padding: 9px 16px;
       border: none;
       background: transparent;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
       font-family: inherit;
-      color: var(--text);
+      font-size: 13px;
+      color: var(--tundora-l1);
       cursor: pointer;
-      margin-bottom: 2px;
-      transition: background 0.15s;
+      border-left: 3px solid transparent;
     }
 
-    .nav-btn:hover { background: var(--surface-2); }
-    .nav-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .main {
-      padding: 32px 40px 64px;
-      max-width: 1100px;
-    }
-
-    .page-header {
-      margin-bottom: 28px;
-    }
-
-    .page-header h1 {
-      font-size: 28px;
+    .section-nav-item:hover { background: var(--tundora-l5); }
+    .section-nav-item.active {
+      background: var(--surface);
+      color: var(--cipher-teal);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      border-left-color: var(--cipher-teal);
     }
 
-    .page-header p {
-      color: var(--text-muted);
-      font-size: 15px;
-      max-width: 640px;
-    }
-
-    .badge {
+    .section-nav-item .rec {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-left: 8px;
+      font-size: 9px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--cipher-teal);
+      padding: 1px 5px;
+      border-radius: 2px;
+      margin-left: 4px;
       vertical-align: middle;
     }
 
-    .badge-green { background: var(--success-soft); color: var(--success); }
-    .badge-blue { background: var(--accent-soft); color: var(--accent); }
-    .badge-gray { background: var(--surface-2); color: var(--text-muted); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
+    .main-content {
+      padding: 20px 24px 32px;
+      overflow: auto;
     }
 
-    .card-padded { padding: 24px; }
+    .view-header {
+      margin-bottom: 20px;
+    }
 
+    .view-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .view-header p {
+      font-size: 13px;
+      color: var(--tundora-l2);
+      max-width: 640px;
+    }
+
+    /* ── Buttons (Evolve _Buttons spec) ── */
     .btn {
       font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--tundora-l4);
       background: var(--surface);
-      color: var(--text);
+      color: var(--tundora-l1);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
     }
 
-    .btn:hover { background: var(--surface-2); }
+    .btn:hover { background: var(--tundora-l6); border-color: var(--tundora-l3); }
+
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: white;
+      background: var(--cipher-teal);
+      border-color: var(--cipher-teal);
+      color: #fff;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ghost { border-color: transparent; background: transparent; }
-    .btn-ghost:hover { background: var(--surface-2); }
 
-    .select, .input {
+    .btn-primary:hover {
+      background: var(--cipher-teal-hover);
+      border-color: var(--cipher-teal-hover);
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--link);
+      font-weight: 700;
+      padding: 4px 0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-link:hover { text-decoration: underline; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--link);
+      font-weight: 700;
+    }
+
+    .btn-ghost:hover { background: var(--tundora-l6); }
+
+    .btn-compact {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* ── Form controls ── */
+    .select, .input, .textarea-mock {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      border: 1px solid var(--tundora-l4);
+      border-radius: var(--radius);
       background: var(--surface);
-      color: var(--text);
+      color: var(--tundora-l0);
+    }
+
+    .textarea-mock {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.5;
     }
 
     .field-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--tundora-l1);
       margin-bottom: 6px;
       display: block;
+    }
+
+    .field-sublabel {
+      font-size: 12px;
+      color: var(--tundora-l3);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    /* ── Placeholder tokens ── */
+    .placeholder {
+      background: #E8F6F4;
+      color: var(--jelly-bean);
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .placeholder:hover { background: #D0EDE9; }
+
+    /* ── Concept A: OA Script page ── */
+    .oa-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .oa-script-area {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .question-card-header {
+      background: var(--tundora-l6);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .question-card-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .question-card-body { padding: 16px; }
+
+    .field-block { margin-bottom: 16px; }
+    .field-block:last-child { margin-bottom: 0; }
+
+    .lang-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .lang-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: var(--tundora-l5);
+      color: var(--tundora-l2);
+      border: 1px solid var(--tundora-l4);
+    }
+
+    .add-playback {
+      margin-top: 8px;
+    }
+
+    .preview-panel {
+      background: var(--tundora-l6);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preview-panel-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .preview-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--cipher-teal);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .script-section { margin-bottom: 14px; }
+
+    .script-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--tundora-l3);
+      margin-bottom: 4px;
+    }
+
+    .script-text { font-size: 14px; line-height: 1.6; color: var(--tundora-l0); }
+
+    .version-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--cipher-teal);
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-left: 8px;
+      border: 1px solid #B8E8E2;
     }
 
     .toggle-row {
@@ -190,12 +520,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      font-size: 13px;
     }
 
     .toggle {
-      width: 40px;
-      height: 22px;
-      background: var(--border);
+      width: 36px;
+      height: 20px;
+      background: var(--tundora-l4);
       border-radius: 999px;
       position: relative;
       cursor: pointer;
@@ -203,122 +534,30 @@
       flex-shrink: 0;
     }
 
-    .toggle.on { background: var(--accent); }
+    .toggle.on { background: var(--cipher-teal); }
 
     .toggle::after {
       content: '';
       position: absolute;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       background: white;
       border-radius: 50%;
       top: 2px;
       left: 2px;
       transition: transform 0.2s;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
 
-    .toggle.on::after { transform: translateX(18px); }
+    .toggle.on::after { transform: translateX(16px); }
 
-    .placeholder {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-family: ui-monospace, monospace;
-      font-size: 13px;
-    }
-
-    .script-section {
-      margin-bottom: 16px;
-    }
-
-    .script-section-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .script-text {
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .version-pill {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--success-soft);
-      color: var(--success);
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 8px;
-    }
-
-    /* Concept A mock OA layout */
-    .oa-mock {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      min-height: 480px;
-    }
-
-    .oa-toolbar {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .oa-toolbar-title { font-weight: 600; font-size: 14px; }
-    .oa-toolbar .spacer { flex: 1; }
-
-    .oa-questions {
-      padding: 20px;
-      border-right: 1px solid var(--border);
-    }
-
-    .question-card {
+    /* ── Tables (Evolve data table) ── */
+    .evolve-table-wrap {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
-    .question-card h3 {
-      font-size: 15px;
-      margin-bottom: 8px;
-    }
-
-    .tag-row { display: flex; gap: 6px; margin-top: 10px; }
-
-    .tag {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--text-muted);
-    }
-
-    .preview-panel {
-      padding: 16px;
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .preview-panel h3 {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* Table */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -327,68 +566,80 @@
 
     th {
       text-align: left;
-      padding: 12px 16px;
-      background: var(--surface-2);
-      font-weight: 600;
+      padding: 10px 14px;
+      background: var(--tundora-l6);
+      font-weight: 700;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--tundora-l1);
       border-bottom: 1px solid var(--border);
     }
 
     td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--tundora-l5);
       vertical-align: top;
+      color: var(--tundora-l0);
     }
 
     tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFAFA; }
 
-    .table-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .table-actions { display: flex; gap: 4px; justify-content: flex-end; }
 
-    /* Walkthrough steps */
+    /* ── Walkthrough steps ── */
     .step {
       display: flex;
-      gap: 14px;
-      padding: 14px 16px;
+      gap: 12px;
+      padding: 12px 14px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       margin-bottom: 8px;
       align-items: flex-start;
+      background: var(--surface);
     }
 
-    .step.resolved { background: var(--success-soft); border-color: #a7f3d0; }
+    .step.resolved {
+      background: var(--success-bg);
+      border-color: #B8E8E2;
+    }
 
     .step-num {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: var(--surface-2);
+      background: var(--tundora-l5);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       flex-shrink: 0;
+      color: var(--tundora-l1);
+    }
+
+    .step.resolved .step-num {
+      background: var(--cipher-teal);
+      color: #fff;
     }
 
     .step-body { flex: 1; }
-    .step-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
 
     .step-type {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 2px;
       margin-left: 8px;
     }
 
-    .type-robovoice { background: var(--surface-2); color: var(--text-muted); }
-    .type-dtmf { background: var(--warning-soft); color: var(--warning); }
-    .type-resolved { background: var(--success-soft); color: var(--success); }
+    .type-robovoice { background: var(--tundora-l5); color: var(--tundora-l2); }
+    .type-dtmf { background: #FFF3E0; color: #E65100; }
+    .type-resolved { background: var(--success-bg); color: var(--cipher-teal); }
 
-    /* Builder grid */
+    /* ── Builder ── */
     .builder-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -397,11 +648,13 @@
 
     .builder-section h4 {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--tundora-l3);
       margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--tundora-l5);
     }
 
     .criteria-row {
@@ -409,82 +662,115 @@
       align-items: center;
       gap: 10px;
       padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--tundora-l5);
     }
 
     .criteria-row:last-child { border-bottom: none; }
-    .criteria-row.match .criteria-name { background: var(--success-soft); color: var(--success); }
+    .criteria-row.match { background: var(--success-bg); margin: 0 -8px; padding: 8px; border-radius: var(--radius); }
 
     .criteria-name {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
+      border-radius: 2px;
+      background: var(--tundora-l5);
       min-width: 56px;
       text-align: center;
+      color: var(--tundora-l1);
+    }
+
+    .criteria-row.match .criteria-name {
+      background: var(--cipher-teal);
+      color: #fff;
     }
 
     .match-label {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--success);
+      font-weight: 700;
+      color: var(--cipher-teal);
       margin-left: auto;
     }
 
-    /* Modal mock */
+    /* ── Modal mock (CIP-9447) ── */
+    .modal-overlay-mock {
+      background: rgba(0,0,0,0.4);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: flex;
+      justify-content: center;
+    }
+
     .modal-mock {
-      max-width: 440px;
+      max-width: 460px;
+      width: 100%;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
       background: var(--surface);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
     }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: var(--tundora-l6);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--tundora-l2);
+    }
+
+    .modal-body { padding: 16px 20px 20px; }
 
     .accordion-item {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       margin-bottom: 8px;
       overflow: hidden;
     }
 
     .accordion-header {
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--surface);
       user-select: none;
+      color: var(--tundora-l0);
     }
 
-    .accordion-header:hover { background: var(--surface-2); }
+    .accordion-header:hover { background: var(--tundora-l6); }
 
     .accordion-body {
       padding: 0 14px 14px;
       font-size: 13px;
-      color: var(--text);
       display: none;
+      line-height: 1.6;
     }
 
     .accordion-item.open .accordion-body { display: block; }
+    .accordion-item.open .accordion-header { color: var(--cipher-teal); }
     .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
-    .accordion-chevron { transition: transform 0.2s; color: var(--text-muted); }
+    .accordion-chevron { transition: transform 0.2s; color: var(--tundora-l3); font-size: 10px; }
 
     .view { display: none; }
     .view.active { display: block; }
-
-    .alert {
-      padding: 14px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      margin-bottom: 24px;
-      border: 1px solid #fcd34d;
-      background: #fffbeb;
-      color: #92400e;
-    }
 
     .grid-2 {
       display: grid;
@@ -492,64 +778,152 @@
       gap: 12px;
     }
 
-    @media (max-width: 900px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .sidebar { height: auto; position: relative; }
-      .oa-mock { grid-template-columns: 1fr; }
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    @media (max-width: 960px) {
+      .content-layout { grid-template-columns: 1fr; }
+      .section-nav {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 4px;
+      }
+      .section-nav-label { display: none; }
+      .section-nav-item {
+        border-left: none;
+        border-radius: var(--radius);
+        padding: 6px 12px;
+        width: auto;
+      }
+      .section-nav-item.active { border-left: none; background: var(--success-bg); }
+      .oa-layout { grid-template-columns: 1fr; }
+      .oa-script-area { border-right: none; border-bottom: 1px solid var(--border); }
       .builder-grid { grid-template-columns: 1fr; }
+      .nav-tabs { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="logo">CipherOutreach</div>
-      <div class="logo-sub">Playback Simulator Prototype</div>
-      <div class="nav-label">Concepts</div>
-      <button class="nav-btn active" data-view="a">A — Script Preview Panel</button>
-      <button class="nav-btn" data-view="b">B — Scenario Matrix</button>
-      <button class="nav-btn" data-view="c">C — Call Walkthrough</button>
-      <button class="nav-btn" data-view="d">D — Test Patient Builder</button>
-      <button class="nav-btn" data-view="modal">CIP-9447 Modal</button>
-    </aside>
 
-    <main class="main">
-      <!-- CONCEPT A -->
-      <section id="view-a" class="view active">
-        <div class="page-header">
-          <h1>Script Preview Panel <span class="badge badge-green">Recommended MVP</span></h1>
-          <p>Right-side panel on the Outreach Action Script Page. Pick a scenario and see the fully resolved script — no test patient enrollment required.</p>
-        </div>
+  <!-- Evolve top navigation -->
+  <header class="top-nav">
+    <div class="nav-logo">cipher<span>health</span></div>
+    <nav class="nav-tabs">
+      <button class="nav-tab">Resolve</button>
+      <button class="nav-tab">Engage</button>
+      <button class="nav-tab">Search</button>
+      <button class="nav-tab">Report</button>
+      <button class="nav-tab active">Manage</button>
+    </nav>
+    <div class="nav-right">
+      <select class="cp-select" aria-label="Care provider">
+        <option>CipherHealth Demo Hospital</option>
+      </select>
+      <div class="nav-icon" title="Notifications">🔔</div>
+      <div class="nav-icon" title="Search">🔍</div>
+      <div class="nav-icon" title="Help">?</div>
+      <div class="nav-icon" title="Account">👤</div>
+    </div>
+  </header>
 
-        <div class="card">
-          <div class="oa-mock">
-            <div class="oa-toolbar">
-              <span class="oa-toolbar-title">Post-Discharge Day 1</span>
-              <span class="tag">Automated Outreach</span>
-              <div class="spacer"></div>
-              <button class="btn">Test</button>
-              <button class="btn btn-primary">Preview Script</button>
-            </div>
+  <div class="page-shell">
+    <div class="proto-banner">
+      <strong>Prototype</strong> — Playback field simulator wireframes styled to match Evolve UI (Cipher gradient nav, Lato, Cipher Teal buttons). Not connected to production data.
+    </div>
 
-            <div class="oa-questions">
+    <nav class="breadcrumb">
+      <a href="#">Manage</a><span>›</span>
+      <a href="#">Outreach Programs</a><span>›</span>
+      <a href="#">Appointment Reminder</a><span>›</span>
+      Post-Discharge Day 1
+    </nav>
+
+    <div class="page-title-row">
+      <h1 class="page-title">Post-Discharge Day 1</h1>
+      <div class="page-actions">
+        <button class="btn">Share Feedback</button>
+        <button class="btn">Test</button>
+        <button class="btn btn-primary">Preview Script</button>
+      </div>
+    </div>
+
+    <div class="page-tabs">
+      <button class="page-tab active">Script</button>
+      <button class="page-tab">Channels</button>
+      <button class="page-tab">Configuration</button>
+      <button class="page-tab">Order</button>
+    </div>
+
+    <div class="content-layout">
+      <nav class="section-nav" aria-label="Simulator concepts">
+        <div class="section-nav-label">Simulator concepts</div>
+        <button class="section-nav-item active" data-view="a">Script Preview Panel<span class="rec">MVP</span></button>
+        <button class="section-nav-item" data-view="b">Scenario Matrix</button>
+        <button class="section-nav-item" data-view="c">Call Walkthrough</button>
+        <button class="section-nav-item" data-view="d">Test Patient Builder</button>
+        <button class="section-nav-item" data-view="modal">Playback Detail Modal</button>
+      </nav>
+
+      <div class="main-content">
+
+        <!-- CONCEPT A -->
+        <section id="view-a" class="view active">
+          <div class="oa-layout">
+            <div class="oa-script-area">
               <div class="question-card">
-                <h3>Question 1 — Appointment Confirmation</h3>
-                <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
-                  Intro uses <span class="placeholder">&lt;PatientFirstName&gt;</span>,
-                  <span class="placeholder">&lt;AppointmentPerson&gt;</span> ·
-                  Goodbye uses <span class="placeholder">&lt;CustomGoodbye&gt;</span>
-                </p>
-                <div class="tag-row">
-                  <span class="tag">English</span>
-                  <span class="tag">Voice</span>
+                <div class="question-card-header">
+                  <h3>Question 1 — Appointment Confirmation</h3>
+                  <span class="lang-tag">English</span>
+                  <span class="lang-tag">Voice</span>
+                </div>
+                <div class="question-card-body">
+                  <div class="field-block">
+                    <label class="field-label">Intro</label>
+                    <div class="textarea-mock" readonly>Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>, this is <span class="placeholder">&lt;CareProviderName&gt;</span> calling with a reminder about your appointment with <span class="placeholder">&lt;AppointmentPerson&gt;</span> on <span class="placeholder">&lt;EncounterArrivalDate&gt;</span> at <span class="placeholder">&lt;EncounterArrivalTime&gt;</span> at <span class="placeholder">&lt;EncounterLocation&gt;</span>.</div>
+                  </div>
+                  <div class="field-block">
+                    <label class="field-label">Body</label>
+                    <div class="textarea-mock" readonly>Press 1 to confirm your appointment, 2 to reschedule, or 3 to cancel.</div>
+                  </div>
+                  <div class="field-block">
+                    <label class="field-label">Response — Goodbye</label>
+                    <div class="textarea-mock" readonly><span class="placeholder">&lt;CustomGoodbye&gt;</span></div>
+                    <div class="add-playback">
+                      <button class="btn-link">+ Add Playback</button>
+                    </div>
+                  </div>
                 </div>
               </div>
+
+              <div class="question-card">
+                <div class="question-card-header">
+                  <h3>Voicemail</h3>
+                  <span class="lang-tag">English</span>
+                </div>
+                <div class="question-card-body">
+                  <div class="field-block">
+                    <label class="field-label">Intro</label>
+                    <div class="textarea-mock" readonly style="min-height:56px;color:var(--tundora-l2);">Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>, this is <span class="placeholder">&lt;CareProviderName&gt;</span>. We tried to reach you about your appointment with <span class="placeholder">&lt;AppointmentPerson&gt;</span>…</div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-link">+ Add Question</button>
             </div>
 
-            <div class="preview-panel">
-              <h3>Preview</h3>
+            <aside class="preview-panel">
+              <div class="preview-panel-header">
+                <h3>Script Preview</h3>
+                <span class="preview-badge">New</span>
+              </div>
               <div>
-                <label class="field-label">Scenario</label>
+                <label class="field-label">Test scenario</label>
                 <select class="select" id="scenario-a">
                   <option value="unit-a">Unit A — Telemetry</option>
                   <option value="unit-b">Unit B — Oncology</option>
@@ -558,54 +932,50 @@
                 </select>
               </div>
               <div class="toggle-row">
-                <span style="font-size:14px;">Show raw placeholders</span>
+                <span>Show raw placeholders</span>
                 <div class="toggle" id="toggle-raw" role="switch" aria-checked="false"></div>
               </div>
               <div id="script-output-a"></div>
-              <div style="display:flex;gap:8px;margin-top:4px;">
-                <button class="btn" id="play-a">Play audio</button>
-                <button class="btn btn-ghost">Export PDF</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-compact" id="play-a">Play audio</button>
+                <button class="btn btn-compact">Export PDF</button>
               </div>
-            </div>
+            </aside>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- CONCEPT B -->
-      <section id="view-b" class="view">
-        <div class="page-header">
-          <h1>Scenario Matrix <span class="badge badge-blue">Bulk QA</span></h1>
-          <p>Every custom playback version in this action, crossed with criteria. Preview or play each permutation without enrolling patients.</p>
-        </div>
+        <!-- CONCEPT B -->
+        <section id="view-b" class="view">
+          <div class="view-header">
+            <h2>Scenario Matrix</h2>
+            <p>Every custom playback version in this action, crossed with criteria. Preview or play each permutation without enrolling test patients.</p>
+          </div>
+          <div class="evolve-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Test Scenario</th>
+                  <th>Criteria</th>
+                  <th>&lt;CustomGoodbye&gt; resolves to</th>
+                  <th style="width:140px;"></th>
+                </tr>
+              </thead>
+              <tbody id="matrix-body"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;">
+            <button class="btn">Export all scenarios (CSV)</button>
+            <button class="btn btn-ghost">Share with customer</button>
+          </div>
+        </section>
 
-        <div class="card">
-          <table>
-            <thead>
-              <tr>
-                <th>Test Scenario</th>
-                <th>Criteria</th>
-                <th>&lt;CustomGoodbye&gt; resolves to</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="matrix-body"></tbody>
-          </table>
-        </div>
-        <div style="margin-top:16px;display:flex;gap:8px;">
-          <button class="btn">Export all scenarios (CSV)</button>
-          <button class="btn btn-ghost">Share with customer</button>
-        </div>
-      </section>
-
-      <!-- CONCEPT C -->
-      <section id="view-c" class="view">
-        <div class="page-header">
-          <h1>Call Walkthrough Player</h1>
-          <p>Step-by-step call timeline with audio preview. Simulate DTMF responses to walk branching logic without placing a real call.</p>
-        </div>
-
-        <div class="card card-padded">
-          <div style="max-width:360px;margin-bottom:20px;">
+        <!-- CONCEPT C -->
+        <section id="view-c" class="view">
+          <div class="view-header">
+            <h2>Call Walkthrough</h2>
+            <p>Step-by-step call timeline with audio preview. Simulate DTMF responses without placing a real test call.</p>
+          </div>
+          <div style="max-width:360px;margin-bottom:16px;">
             <label class="field-label">Patient scenario</label>
             <select class="select" id="scenario-c">
               <option value="unit-a">Unit A — Telemetry</option>
@@ -615,17 +985,14 @@
             </select>
           </div>
           <div id="walkthrough-steps"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- CONCEPT D -->
-      <section id="view-d" class="view">
-        <div class="page-header">
-          <h1>Test Patient Builder</h1>
-          <p>Define a synthetic encounter inline. The simulator evaluates custom playback version priority against this profile — same logic as production.</p>
-        </div>
-
-        <div class="card card-padded">
+        <!-- CONCEPT D -->
+        <section id="view-d" class="view">
+          <div class="view-header">
+            <h2>Test Patient Builder</h2>
+            <p>Define a synthetic encounter inline. The simulator evaluates custom playback version priority — same logic as production.</p>
+          </div>
           <div class="builder-grid">
             <div class="builder-section">
               <h4>Patient</h4>
@@ -664,63 +1031,70 @@
             </div>
           </div>
 
-          <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;" />
+          <hr class="divider" />
 
-          <h4 style="font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">
+          <h4 style="font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--tundora-l3);margin-bottom:12px;">
             Criteria evaluation — &lt;CustomGoodbye&gt;
           </h4>
           <div id="criteria-eval"></div>
 
-          <button class="btn btn-primary" style="margin-top:20px;" id="apply-d">Apply and preview script</button>
+          <button class="btn btn-primary" style="margin-top:16px;" id="apply-d">Apply and preview script</button>
 
-          <div id="builder-preview" style="margin-top:20px;display:none;">
-            <div class="script-section-label">RESOLVED GOODBYE</div>
+          <div id="builder-preview" style="margin-top:16px;display:none;padding:14px;background:var(--tundora-l6);border:1px solid var(--border);border-radius:var(--radius);">
+            <div class="script-section-label">Resolved goodbye</div>
             <div class="script-text" id="builder-goodbye-text"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- MODAL -->
-      <section id="view-modal" class="view">
-        <div class="page-header">
-          <h1>CIP-9447 — Playback Detail Modal</h1>
-          <p>Click any custom playback placeholder on the OA page to see all versions. Visibility improvement — pair with Concept A for full simulation.</p>
-        </div>
+        <!-- MODAL -->
+        <section id="view-modal" class="view">
+          <div class="view-header">
+            <h2>Playback Detail Modal <span style="font-size:12px;font-weight:400;color:var(--tundora-l3);">CIP-9447</span></h2>
+            <p>Click any custom playback placeholder on the Script page to see all versions. Pair with Script Preview for full simulation.</p>
+          </div>
+          <div class="modal-overlay-mock">
+            <div class="modal-mock">
+              <div class="modal-header">
+                <h3>&lt;CustomGoodbye&gt;</h3>
+                <button class="modal-close" aria-label="Close">×</button>
+              </div>
+              <div class="modal-body">
+                <div class="accordion-item open">
+                  <div class="accordion-header">
+                    Version 1 — Unit = Telemetry Unit
+                    <span class="accordion-chevron">▼</span>
+                  </div>
+                  <div class="accordion-body">
+                    Goodbye! Please arrive 10 minutes before your appointment.
+                    <br><br>
+                    <button class="btn-link">Open in Custom Playback Fields →</button>
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <div class="accordion-header">
+                    Version 2 — Unit = Oncology Unit
+                    <span class="accordion-chevron">▼</span>
+                  </div>
+                  <div class="accordion-body">
+                    Goodbye! Please arrive 20 minutes before your appointment and check in at the front desk.
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <div class="accordion-header">
+                    Default
+                    <span class="accordion-chevron">▼</span>
+                  </div>
+                  <div class="accordion-body">
+                    Goodbye! We look forward to seeing you.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <div class="modal-mock">
-          <h3 style="font-size:16px;margin-bottom:16px;">&lt;CustomGoodbye&gt;</h3>
-          <div class="accordion-item open">
-            <div class="accordion-header">
-              Version 1 — Unit = Telemetry Unit
-              <span class="accordion-chevron">▼</span>
-            </div>
-            <div class="accordion-body">
-              Goodbye! Please arrive 10 minutes before your appointment.
-              <br><br>
-              <button class="btn btn-ghost" style="padding:4px 0;">Open in Custom Playback Fields →</button>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <div class="accordion-header">
-              Version 2 — Unit = Oncology Unit
-              <span class="accordion-chevron">▼</span>
-            </div>
-            <div class="accordion-body">
-              Goodbye! Please arrive 20 minutes before your appointment and check in at the front desk.
-            </div>
-          </div>
-          <div class="accordion-item">
-            <div class="accordion-header">
-              Default
-              <span class="accordion-chevron">▼</span>
-            </div>
-            <div class="accordion-body">
-              Goodbye! We look forward to seeing you.
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -787,7 +1161,7 @@
           </div>
           <div class="script-section">
             <div class="script-section-label">Voicemail</div>
-            <div class="script-text" style="color:var(--text-muted)">Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>… <span class="placeholder">&lt;AppointmentPerson&gt;</span>…</div>
+            <div class="script-text" style="color:var(--tundora-l2)">Hello <span class="placeholder">&lt;PatientFirstName&gt;</span>… <span class="placeholder">&lt;AppointmentPerson&gt;</span>…</div>
           </div>`;
       } else {
         el.innerHTML = `
@@ -801,7 +1175,7 @@
           </div>
           <div class="script-section">
             <div class="script-section-label">Voicemail</div>
-            <div class="script-text" style="color:var(--text-muted)">${s.voicemail}</div>
+            <div class="script-text" style="color:var(--tundora-l2)">${s.voicemail}</div>
           </div>`;
       }
     }
@@ -821,7 +1195,7 @@
             <div class="step-title">${step.label}<span class="step-type type-${step.type}">${step.type}</span></div>
             <div style="font-size:14px;margin-top:4px;">${step.text}</div>
           </div>
-          <button class="btn" onclick="alert('Would play TTS audio for this step')">Play</button>
+          <button class="btn btn-compact" onclick="alert('Would play TTS audio for this step')">Play</button>
         </div>
       `).join('');
     }
@@ -831,11 +1205,11 @@
         const s = SCENARIOS[row.id];
         return `<tr>
           <td><strong>${row.scenario}</strong></td>
-          <td style="color:var(--text-muted)">${row.criteria}</td>
+          <td style="color:var(--tundora-l2)">${row.criteria}</td>
           <td>${s.customGoodbye}</td>
           <td><div class="table-actions">
-            <button class="btn btn-ghost" onclick="goToA('${row.id}')">Preview</button>
-            <button class="btn btn-ghost" onclick="alert('Would play audio')">Play</button>
+            <button class="btn btn-ghost btn-compact" onclick="goToA('${row.id}')">Preview</button>
+            <button class="btn btn-compact" onclick="alert('Would play audio')">Play</button>
           </div></td>
         </tr>`;
       }).join('');
@@ -851,7 +1225,7 @@
       document.getElementById('criteria-eval').innerHTML = versions.map(v => `
         <div class="criteria-row ${v.match ? 'match' : ''}">
           <span class="criteria-name">${v.name}</span>
-          <span style="font-size:13px;color:var(--text-muted)">${v.criteria}</span>
+          <span style="font-size:13px;color:var(--tundora-l2)">${v.criteria}</span>
           ${v.match ? '<span class="match-label">MATCH</span>' : ''}
         </div>
       `).join('');
@@ -859,23 +1233,21 @@
     }
 
     function goToA(scenarioId) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'a'));
+      document.querySelectorAll('.section-nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === 'a'));
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-a'));
       document.getElementById('scenario-a').value = scenarioId;
       renderScriptA(scenarioId);
     }
 
-    // Nav
-    document.querySelectorAll('.nav-btn').forEach(btn => {
+    document.querySelectorAll('.section-nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section-nav-item').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById('view-' + btn.dataset.view).classList.add('active');
       });
     });
 
-    // Concept A
     document.getElementById('scenario-a').addEventListener('change', e => renderScriptA(e.target.value));
     document.getElementById('toggle-raw').addEventListener('click', function() {
       showRaw = !showRaw;
@@ -885,10 +1257,8 @@
     });
     document.getElementById('play-a').addEventListener('click', () => alert('Would play robovoice TTS for resolved script'));
 
-    // Concept C
     document.getElementById('scenario-c').addEventListener('change', e => renderWalkthrough(e.target.value));
 
-    // Concept D
     function updateBuilder() {
       const unit = document.getElementById('d-unit').value;
       const lang = document.getElementById('d-lang').value;
@@ -898,7 +1268,7 @@
     document.getElementById('apply-d').addEventListener('click', () => {
       const unit = document.getElementById('d-unit').value;
       const lang = document.getElementById('d-lang').value;
-      const match = renderCriteriaEval(unit, lang);
+      renderCriteriaEval(unit, lang);
       let text = SCENARIOS.default.customGoodbye;
       if (unit === 'Telemetry Unit' && lang === 'spanish') text = SCENARIOS.spanish.customGoodbye;
       else if (unit === 'Telemetry Unit') text = SCENARIOS['unit-a'].customGoodbye;
@@ -907,12 +1277,10 @@
       document.getElementById('builder-goodbye-text').textContent = text;
     });
 
-    // Accordion
     document.querySelectorAll('.accordion-header').forEach(h => {
       h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
     });
 
-    // Init
     renderScriptA('unit-a');
     renderWalkthrough('unit-a');
     renderMatrix();
